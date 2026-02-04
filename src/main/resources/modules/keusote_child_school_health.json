@@ -1,0 +1,50 @@
+{
+  "name": "KeuSote Child and School Health",
+  "remarks": [
+    "Finnish maternity and school health services"
+  ],
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Age",
+            "operator": "<=",
+            "quantity": 16,
+            "unit": "years"
+          },
+          "transition": "School_Health_Check"
+        }
+      ]
+    },
+    "School_Health_Check": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "School health check",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "171044003",
+          "display": "Child health examination"
+        }
+      ],
+      "direct_transition": "Growth_Observation"
+    },
+    "Growth_Observation": {
+      "type": "Observation",
+      "category": "vital-signs",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "8302-2",
+          "display": "Body height"
+        }
+      ],
+      "direct_transition": "Exit"
+    },
+    "Exit": {
+      "type": "Terminal"
+    }
+  }
+}

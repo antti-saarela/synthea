@@ -1,0 +1,82 @@
+{
+  "name": "KeuSote Mental Health",
+  "remarks": [
+    "Depression and anxiety management"
+  ],
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Age",
+            "operator": ">=",
+            "quantity": 16,
+            "unit": "years"
+          },
+          "transition": "Assessment"
+        }
+      ]
+    },
+    "Assessment": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Mental health assessment",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "371632003",
+          "display": "Mental health assessment"
+        }
+      ],
+      "direct_transition": "Diagnosis"
+    },
+    "Diagnosis": {
+      "type": "ConditionOnset",
+      "codes": [
+        {
+          "system": "ICD-10",
+          "code": "F32",
+          "display": "Depressive episode"
+        }
+      ],
+      "direct_transition": "Treatment"
+    },
+    "Treatment": {
+      "type": "MedicationOrder",
+      "codes": [
+        {
+          "system": "ATC",
+          "code": "N06AB06",
+          "display": "Sertraline"
+        }
+      ],
+      "direct_transition": "Followup"
+    },
+    "Followup": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Mental health follow-up",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "308335008",
+          "display": "Patient follow-up"
+        }
+      ],
+      "distributed_transition": [
+        {
+          "transition": "Followup",
+          "distribution": 0.7
+        },
+        {
+          "transition": "Exit",
+          "distribution": 0.3
+        }
+      ]
+    },
+    "Exit": {
+      "type": "Terminal"
+    }
+  }
+}

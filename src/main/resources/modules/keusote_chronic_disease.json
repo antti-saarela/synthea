@@ -1,0 +1,81 @@
+{
+  "name": "KeuSote Chronic Disease",
+  "remarks": [
+    "Diabetes and cardiovascular disease management"
+  ],
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Age",
+            "operator": ">=",
+            "quantity": 40,
+            "unit": "years"
+          },
+          "transition": "Risk_Assessment"
+        }
+      ]
+    },
+    "Risk_Assessment": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Chronic disease risk assessment",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "225358003",
+          "display": "Cardiovascular risk assessment"
+        }
+      ],
+      "direct_transition": "Diagnosis"
+    },
+    "Diagnosis": {
+      "type": "ConditionOnset",
+      "codes": [
+        {
+          "system": "ICD-10",
+          "code": "E11",
+          "display": "Type 2 diabetes mellitus"
+        }
+      ],
+      "direct_transition": "Medication"
+    },
+    "Medication": {
+      "type": "MedicationOrder",
+      "codes": [
+        {
+          "system": "ATC",
+          "code": "A10BA02",
+          "display": "Metformin"
+        }
+      ],
+      "direct_transition": "Monitoring"
+    },
+    "Monitoring": {
+      "type": "Observation",
+      "category": "laboratory",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "4548-4",
+          "display": "Hemoglobin A1c"
+        }
+      ],
+      "distributed_transition": [
+        {
+          "transition": "Monitoring",
+          "distribution": 0.75
+        },
+        {
+          "transition": "Exit",
+          "distribution": 0.25
+        }
+      ]
+    },
+    "Exit": {
+      "type": "Terminal"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "KeuSote Elderly Care",
+  "remarks": [
+    "Home care and geriatric follow-up"
+  ],
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Age",
+            "operator": ">=",
+            "quantity": 65,
+            "unit": "years"
+          },
+          "transition": "Geriatric_Assessment"
+        }
+      ]
+    },
+    "Geriatric_Assessment": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Geriatric assessment",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "386473003",
+          "display": "Geriatric assessment"
+        }
+      ],
+      "direct_transition": "Care_Plan"
+    },
+    "Care_Plan": {
+      "type": "Procedure",
+      "reason": "Home care support",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "710824005",
+          "display": "Home care support"
+        }
+      ],
+      "direct_transition": "Followup"
+    },
+    "Followup": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Elderly care follow-up",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "308335008",
+          "display": "Patient follow-up"
+        }
+      ],
+      "distributed_transition": [
+        {
+          "transition": "Followup",
+          "distribution": 0.8
+        },
+        {
+          "transition": "Exit",
+          "distribution": 0.2
+        }
+      ]
+    },
+    "Exit": {
+      "type": "Terminal"
+    }
+  }
+}

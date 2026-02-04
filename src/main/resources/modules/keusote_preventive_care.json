@@ -1,0 +1,40 @@
+{
+  "name": "KeuSote Preventive Care",
+  "remarks": [
+    "Health checks and screening"
+  ],
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "direct_transition": "Health_Check"
+    },
+    "Health_Check": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Preventive health check",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "410620009",
+          "display": "Well person health check"
+        }
+      ],
+      "direct_transition": "Observation"
+    },
+    "Observation": {
+      "type": "Observation",
+      "category": "vital-signs",
+      "codes": [
+        {
+          "system": "LOINC",
+          "code": "8480-6",
+          "display": "Systolic blood pressure"
+        }
+      ],
+      "direct_transition": "Exit"
+    },
+    "Exit": {
+      "type": "Terminal"
+    }
+  }
+}

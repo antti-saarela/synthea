@@ -1,0 +1,50 @@
+{
+  "name": "KeuSote Primary Care",
+  "remarks": [
+    "Municipal health station primary care"
+  ],
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "direct_transition": "Register"
+    },
+    "Register": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Primary care registration",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "185349003",
+          "display": "Encounter for check up"
+        }
+      ],
+      "direct_transition": "Routine_Followup"
+    },
+    "Routine_Followup": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "reason": "Routine primary care visit",
+      "codes": [
+        {
+          "system": "SNOMED-CT",
+          "code": "308335008",
+          "display": "Patient follow-up"
+        }
+      ],
+      "distributed_transition": [
+        {
+          "transition": "Routine_Followup",
+          "distribution": 0.85
+        },
+        {
+          "transition": "Exit",
+          "distribution": 0.15
+        }
+      ]
+    },
+    "Exit": {
+      "type": "Terminal"
+    }
+  }
+}

@@ -1,126 +1,44 @@
-# Synthea<sup>TM</sup> Patient Generator ![Build Status](https://github.com/synthetichealth/synthea/workflows/.github/workflows/ci-build-test.yml/badge.svg?branch=master) [![codecov](https://codecov.io/gh/synthetichealth/synthea/branch/master/graph/badge.svg)](https://codecov.io/gh/synthetichealth/synthea)
+# Country of Finland #
 
-Synthea<sup>TM</sup> is a Synthetic Patient Population Simulator. The goal is to output synthetic, realistic (but not real), patient data and associated health records in a variety of formats.
+This folder contains the configuration files for the country of Finland.  The initial implementation includes the hospital district Uusimaa that includes Helsinki and the surrounding region that is administered by HUS. 
 
-Read our [wiki](https://github.com/synthetichealth/synthea/wiki) and [Frequently Asked Questions](https://github.com/synthetichealth/synthea/wiki/Frequently-Asked-Questions) for more information.
+# Finland Health System Overview #
 
-Currently, Synthea<sup>TM</sup> features include:
-- Birth to Death Lifecycle
-- Configuration-based statistics and demographics (defaults with Massachusetts Census data)
-- Modular Rule System
-  - Drop in [Generic Modules](https://github.com/synthetichealth/synthea/wiki/Generic-Module-Framework)
-  - Custom Java rules modules for additional capabilities
-- Primary Care Encounters, Emergency Room Encounters, and Symptom-Driven Encounters
-- Conditions, Allergies, Medications, Vaccinations, Observations/Vitals, Labs, Procedures, CarePlans
-- Formats
-  - HL7 FHIR (R4, STU3 v3.0.1, and DSTU2 v1.0.2)
-  - Bulk FHIR in ndjson format (set `exporter.fhir.bulk_data = true` to activate)
-  - C-CDA (set `exporter.ccda.export = true` to activate)
-  - CSV (set `exporter.csv.export = true` to activate)
-  - CPCDS (set `exporter.cpcds.export = true` to activate)
-- Rendering Rules and Disease Modules with Graphviz
+[Healthcare in Finland](https://en.wikipedia.org/wiki/Healthcare_in_Finland) consists of a highly decentralized three-level publicly funded healthcare system and a much smaller private sector.
 
-## Developer Quick Start
+[Public healthcare](https://www.expat-finland.com/living_in_finland/public_healthcare.html) is available to all permanent residents in Finland regardless of their financial situation. Primary health care services are provided by municipal health centres (terveysasemat), and specialised medical care is provided by district hospitals (sairaalat).
 
-These instructions are intended for those wishing to examine the Synthea source code, extend it or build the code locally. Those just wishing to run Synthea should follow the [Basic Setup and Running](https://github.com/synthetichealth/synthea/wiki/Basic-Setup-and-Running) instructions instead.
+# Using Synthea to Model Finnish Healthcare #
 
-### Installation
+## Healthcare Regions ##
 
-**System Requirements:**
-Synthea<sup>TM</sup> requires Java JDK 11 or newer. We strongly recommend using a Long-Term Support (LTS) release of Java, 11 or 17, as issues may occur with more recent non-LTS versions.
+There are 20 healthcare regions in Finland.  Each healthcare region is modeled as an entry in the insurance_companies.csv resource file.  The heathcare region provides all services for the particular region (state) and no other region (state).  This is mostly accurate except in the case of very specialized procedures such as heart surgury which is only performed in a single Helsinki hospital.
 
-To clone the Synthea<sup>TM</sup> repo, then build and run the test suite:
-```
-git clone https://github.com/synthetichealth/synthea.git
-cd synthea
-./gradlew build check test
-```
+## Regions are mapped to states ##
 
-### Changing the default properties
+Finland has regions and not states like in USA.  Whenever the state abbreviations is used such as MA or NY, the 2 digits ISO code for the Finnish region is used.  It is done in this way since there is a further conversion to OMOP format that allows only 2 digits for the state field.
 
+Finland [iso codes for region](https://en.wikipedia.org/wiki/ISO_3166-2:FI)
 
-The default properties file values can be found at `src/main/resources/synthea.properties`.
-By default, synthea does not generate CCDA, CPCDA, CSV, or Bulk FHIR (ndjson). You'll need to
-adjust this file to activate these features.  See the [wiki](https://github.com/synthetichealth/synthea/wiki)
-for more details, or use our [guided customizer tool](https://synthetichealth.github.io/spt/#/customizer).
+# Generating the population #
 
+Usage:
 
+1) Overlay this folder on top of the resources folder.  You may need to merge the synthea.properties file with your own.
 
-### Generate Synthetic Patients
-Generating the population one at a time...
-```
-./run_synthea
-```
+2) Compile the code
 
-Command-line arguments may be provided to specify a state, city, population size, or seed for randomization.
-```
-run_synthea [-s seed] [-p populationSize] [state [city]]
-```
+3) Examples for running synthea to generate a Finnish population
+./run_synthea "Uusimaa"
+./run_synthea "Uusimaa" Helsinki
+./run_synthea "Uusimaa" Espoo
+./run_synthea "Uusimaa" Vantaa
+./run_synthea "Lapland"
+./run_synthea "Lapland" Salla
 
-Full usage info can be printed by passing the `-h` option.
-```
-$ ./run_synthea -h
+# To do #
 
-> Task :run
-Usage: run_synthea [options] [state [city]]
-Options: [-s seed]
-         [-cs clinicianSeed]
-         [-p populationSize]
-         [-r referenceDate as YYYYMMDD]
-         [-g gender]
-         [-a minAge-maxAge]
-         [-o overflowPopulation]
-         [-c localConfigFilePath]
-         [-d localModulesDirPath]
-         [-i initialPopulationSnapshotPath]
-         [-u updatedPopulationSnapshotPath]
-         [-t updateTimePeriodInDays]
-         [-f fixedRecordPath]
-         [-k keepMatchingPatientsPath]
-         [--config*=value]
-          * any setting from src/main/resources/synthea.properties
+Update the primary_care_facilities.csv for each hospital's specialities.
+the standard visit price of 20.60 is set but the other costs are not accurate
+Add other Finnish regions
 
-Examples:
-run_synthea Massachusetts
-run_synthea Alaska Juneau
-run_synthea -s 12345
-run_synthea -p 1000
-run_synthea -s 987 Washington Seattle
-run_synthea -s 21 -p 100 Utah "Salt Lake City"
-run_synthea -g M -a 60-65
-run_synthea -p 10 --exporter.fhir.export=true
-run_synthea --exporter.baseDirectory="./output_tx/" Texas
-```
-
-Some settings can be changed in `./src/main/resources/synthea.properties`.
-
-Synthea<sup>TM</sup> will output patient records in C-CDA and FHIR formats in `./output`.
-
-### Synthea<sup>TM</sup> GraphViz
-Generate graphical visualizations of Synthea<sup>TM</sup> rules and modules.
-```
-./gradlew graphviz
-```
-
-### Concepts and Attributes
-Generate a list of concepts (used in the records) or attributes (variables on each patient).
-```
-./gradlew concepts
-./gradlew attributes
-```
-
-# License
-
-Copyright 2017-2025 The MITRE Corporation
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
